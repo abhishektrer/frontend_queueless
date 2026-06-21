@@ -191,6 +191,57 @@ const Home = () => {
           </Link>
         </motion.div>
       </section>
+
+      {/* Demo Credentials Section */}
+      <section className="container mx-auto px-6 pb-20">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="bg-gradient-to-r from-blue-600/30 to-purple-600/30 border-2 border-white/20 p-8 rounded-3xl"
+        >
+          <h3 className="text-2xl font-bold text-white text-center mb-6 flex items-center justify-center gap-3">
+            <span className="text-3xl">🎯</span>
+            Quick Access - Demo Credentials
+          </h3>
+          
+          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            {/* User Demo */}
+            <div className="glass-strong p-6 rounded-xl">
+              <div className="flex items-center gap-2 mb-4">
+                <span className="text-2xl">👤</span>
+                <h4 className="text-lg font-bold text-blue-300">User Account</h4>
+              </div>
+              <div className="space-y-2 text-white/90 text-sm">
+                <p>📧 <span className="font-mono bg-black/30 px-3 py-1 rounded">user@demo.com</span></p>
+                <p>🔐 <span className="font-mono bg-black/30 px-3 py-1 rounded">user123</span></p>
+              </div>
+              <p className="text-blue-200/70 text-xs mt-3">
+                Access user dashboard, book appointments, track queues
+              </p>
+            </div>
+
+            {/* Admin Demo */}
+            <div className="glass-strong p-6 rounded-xl">
+              <div className="flex items-center gap-2 mb-4">
+                <span className="text-2xl">👨‍💼</span>
+                <h4 className="text-lg font-bold text-yellow-300">Admin Account</h4>
+              </div>
+              <div className="space-y-2 text-white/90 text-sm">
+                <p>📧 <span className="font-mono bg-black/30 px-3 py-1 rounded">admin@demo.com</span></p>
+                <p>🔐 <span className="font-mono bg-black/30 px-3 py-1 rounded">admin123</span></p>
+              </div>
+              <p className="text-yellow-200/70 text-xs mt-3">
+                Access admin portal, queue management, AI insights, analytics
+              </p>
+            </div>
+          </div>
+
+          <p className="text-white/60 text-center text-sm mt-6">
+            💡 These demo accounts are pre-configured for easy testing and demonstration purposes
+          </p>
+        </motion.div>
+      </section>
     </div>
   );
 };

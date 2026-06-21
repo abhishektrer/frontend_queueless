@@ -157,6 +157,29 @@ const AdminLogin = () => {
             🔒 Admin access grants full control over queue management, analytics, and system settings
           </p>
         </motion.div>
+
+        {/* Demo Credentials Box */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="mt-4 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border-2 border-yellow-500/50 p-5 rounded-xl"
+        >
+          <p className="text-yellow-300 font-bold text-sm mb-3 flex items-center justify-center gap-2">
+            <span>🎯</span> DEMO CREDENTIALS FOR TESTING
+          </p>
+          <div className="space-y-2 text-white/90 text-sm mb-3">
+            <p>📧 Email: <span className="font-mono bg-black/30 px-2 py-1 rounded">admin@demo.com</span></p>
+            <p>🔐 Password: <span className="font-mono bg-black/30 px-2 py-1 rounded">admin123</span></p>
+          </div>
+          <div className="bg-orange-900/30 border border-yellow-400/30 rounded-lg p-3 text-xs text-yellow-100/90 space-y-1">
+            <p className="font-semibold text-yellow-300">ℹ️ About Authentication:</p>
+            <p>• ✅ <span className="font-semibold">Real-time implementation</span> with Firebase & MongoDB</p>
+            <p>• ✅ Supports <span className="font-semibold">Email/Password + Google OAuth</span></p>
+            <p>• ⚠️ If Firebase/API keys face issues, use demo credentials above</p>
+            <p>• 🎯 Demo accounts ensure <span className="font-semibold">full feature access</span> for evaluation</p>
+          </div>
+        </motion.div>
       </motion.div>
     </div>
   );

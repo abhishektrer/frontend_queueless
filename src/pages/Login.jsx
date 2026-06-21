@@ -168,6 +168,29 @@ const Login = () => {
             Sign Up
           </Link>
         </motion.p>
+
+        {/* Demo Credentials Box */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.7 }}
+          className="mt-4 bg-gradient-to-r from-blue-500/20 to-purple-500/20 border-2 border-blue-500/50 p-5 rounded-xl"
+        >
+          <p className="text-blue-300 font-bold text-sm mb-3 flex items-center justify-center gap-2">
+            <span>🎯</span> DEMO CREDENTIALS FOR TESTING
+          </p>
+          <div className="space-y-2 text-white/90 text-sm mb-3">
+            <p>📧 Email: <span className="font-mono bg-black/30 px-2 py-1 rounded">user@demo.com</span></p>
+            <p>🔐 Password: <span className="font-mono bg-black/30 px-2 py-1 rounded">user123</span></p>
+          </div>
+          <div className="bg-blue-900/30 border border-blue-400/30 rounded-lg p-3 text-xs text-blue-100/90 space-y-1">
+            <p className="font-semibold text-blue-300">ℹ️ About Authentication:</p>
+            <p>• ✅ <span className="font-semibold">Real-time implementation</span> with Firebase & MongoDB</p>
+            <p>• ✅ Supports <span className="font-semibold">Email/Password + Google OAuth</span></p>
+            <p>• ⚠️ If Firebase/API keys face issues, use demo credentials above</p>
+            <p>• 🎯 Demo accounts ensure <span className="font-semibold">full feature access</span> for evaluation</p>
+          </div>
+        </motion.div>
       </motion.div>
     </div>
   );
