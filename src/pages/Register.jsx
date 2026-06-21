@@ -45,7 +45,7 @@ const Register = () => {
         password: formData.password,
         name: formData.name,
         phoneNumber: formData.phoneNumber,
-        role: 'user', // Regular user registration
+        role: 'customer', // Regular user registration
       });
       navigate('/dashboard');
     } catch (error) {
@@ -58,8 +58,14 @@ const Register = () => {
   const handleGoogleSignIn = async () => {
     setLoading(true);
     try {
-      await loginWithGoogle();
-      navigate('/dashboard');
+      const user = await loginWithGoogle();
+      
+      // Redirect based on role
+      if (user.role === 'admin') {
+        navigate('/admin/dashboard');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (error) {
       console.error('Google sign-in error:', error);
     } finally {

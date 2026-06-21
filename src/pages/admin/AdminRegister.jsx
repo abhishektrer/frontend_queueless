@@ -58,7 +58,8 @@ const AdminRegister = () => {
         email: formData.email,
         password: formData.password,
         phoneNumber: formData.phoneNumber,
-        role: 'admin', // This will create admin user directly
+        role: 'admin',
+        adminCode: formData.adminCode, // Send admin code to backend
       });
 
       toast.success('Admin account created successfully! 🎉');

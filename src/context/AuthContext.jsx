@@ -1,11 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged,
-} from 'firebase/auth';
+import { signInWithPopup, signOut as firebaseSignOut } from 'firebase/auth';
 import { auth, googleProvider } from '../firebase/config';
 import api from '../services/api';
 import { toast } from 'react-toastify';
@@ -23,173 +17,199 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [userData, setUserData] = useState(null);
 
-  // Register with email and password
+  // Initialize auth state from localStorage
+  useEffect(() => {
+    const initializeAuth = async () => {
+      const token = localStorage.getItem('token');
+      const savedUser = localStorage.getItem('user');
+
+      if (token && savedUser) {
+        try {
+          // Verify token is still valid by fetching user data
+          const response = await api.get('/auth/me');
+          setCurrentUser(response.data.user);
+        } catch (error) {
+          console.error('Token validation failed:', error);
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          setCurrentUser(null);
+        }
+      }
+      setLoading(false);
+    };
+
+    initializeAuth();
+  }, []);
+
+  /**
+   * Register with email and password
+   */
   const register = async (userData) => {
     try {
-      const { email, password, name, phoneNumber, role } = userData;
-      
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
+      const { email, password, name, phoneNumber, role, adminCode } = userData;
+
+      const response = await api.post('/auth/register', {
+        name,
         email,
-        password
-      );
-      const user = userCredential.user;
+        password,
+        phoneNumber,
+        role,
+        adminCode,
+      });
 
-      // Get Firebase ID token
-      const token = await user.getIdToken();
+      const { token, user } = response.data;
 
-      // Send user data to backend with role
-      const response = await api.post(
-        '/users/auth',
-        {
-          uid: user.uid,
-          name,
-          email: user.email,
-          phoneNumber,
-          photoURL: user.photoURL || '',
-          role: role || 'user', // Support admin role
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      // Store token and user in localStorage
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
+      setCurrentUser(user);
 
-      setUserData(response.data.user);
       toast.success('Registration successful!');
       return response.data;
     } catch (error) {
       console.error('Registration error:', error);
-      toast.error(error.response?.data?.message || error.message);
+      const message = error.response?.data?.message || error.message;
+      toast.error(message);
       throw error;
     }
   };
 
-  // Login with email and password
+  /**
+   * Login with email and password
+   */
   const login = async (email, password) => {
     try {
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
+      const response = await api.post('/auth/login', {
         email,
-        password
-      );
-      const user = userCredential.user;
+        password,
+      });
 
-      // Get Firebase ID token
-      const token = await user.getIdToken();
+      const { token, user } = response.data;
 
-      // Send user data to backend
-      const response = await api.post(
-        '/users/auth',
-        {
-          uid: user.uid,
-          name: user.displayName || 'User',
-          email: user.email,
-          phoneNumber: user.phoneNumber || '',
-          photoURL: user.photoURL || '',
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      // Store token and user in localStorage
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
+      setCurrentUser(user);
 
-      setUserData(response.data.user);
       toast.success('Login successful!');
-      return response.data.user; // Return user data with role
+      return user;
     } catch (error) {
       console.error('Login error:', error);
-      toast.error(error.response?.data?.message || error.message);
+      const message = error.response?.data?.message || error.message;
+      toast.error(message);
       throw error;
     }
   };
 
-  // Login with Google
+  /**
+   * Login with Google (Firebase OAuth)
+   */
   const loginWithGoogle = async () => {
     try {
+      // Step 1: Sign in with Firebase Google OAuth
       const result = await signInWithPopup(auth, googleProvider);
-      const user = result.user;
+      const firebaseUser = result.user;
 
-      // Get Firebase ID token
-      const token = await user.getIdToken();
+      // Step 2: Send Firebase user data to backend for JWT generation
+      const response = await api.post('/auth/google', {
+        firebaseUid: firebaseUser.uid,
+        name: firebaseUser.displayName,
+        email: firebaseUser.email,
+        photoURL: firebaseUser.photoURL || '',
+      });
 
-      // Send user data to backend
-      const response = await api.post(
-        '/users/auth',
-        {
-          uid: user.uid,
-          name: user.displayName,
-          email: user.email,
-          phoneNumber: user.phoneNumber || '',
-          photoURL: user.photoURL || '',
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const { token, user } = response.data;
 
-      setUserData(response.data.user);
+      // Store token and user in localStorage
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
+      setCurrentUser(user);
+
       toast.success('Google sign-in successful!');
-      return response.data;
+      return user;
     } catch (error) {
       console.error('Google sign-in error:', error);
-      toast.error(error.response?.data?.message || error.message);
+      const message = error.response?.data?.message || error.message;
+      toast.error(message);
       throw error;
     }
   };
 
-  // Logout
+  /**
+   * Logout
+   */
   const logout = async () => {
     try {
-      await signOut(auth);
-      setUserData(null);
+      // Call backend logout endpoint
+      await api.post('/auth/logout');
+
+      // Sign out from Firebase (if Google user)
+      if (auth.currentUser) {
+        await firebaseSignOut(auth);
+      }
+
+      // Clear localStorage
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      setCurrentUser(null);
+
       toast.success('Logged out successfully!');
     } catch (error) {
       console.error('Logout error:', error);
-      toast.error(error.message);
+      // Still clear local data even if backend call fails
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      setCurrentUser(null);
     }
   };
 
-  // Listen to auth state changes
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setCurrentUser(user);
-      
-      if (user) {
-        try {
-          const token = await user.getIdToken();
-          const response = await api.get('/users/profile', {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
-          setUserData(response.data.user);
-        } catch (error) {
-          console.error('Error fetching user data:', error);
-        }
-      } else {
-        setUserData(null);
-      }
-      
-      setLoading(false);
-    });
+  /**
+   * Update user profile
+   */
+  const updateProfile = async (profileData) => {
+    try {
+      const response = await api.put('/auth/profile', profileData);
+      const updatedUser = response.data.user;
 
-    return unsubscribe;
-  }, []);
+      // Update localStorage and state
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      setCurrentUser(updatedUser);
+
+      toast.success('Profile updated successfully!');
+      return updatedUser;
+    } catch (error) {
+      console.error('Update profile error:', error);
+      const message = error.response?.data?.message || error.message;
+      toast.error(message);
+      throw error;
+    }
+  };
+
+  /**
+   * Check if user is admin
+   */
+  const isAdmin = () => {
+    return currentUser?.role === 'admin';
+  };
+
+  /**
+   * Check if user is customer
+   */
+  const isCustomer = () => {
+    return currentUser?.role === 'customer';
+  };
 
   const value = {
     currentUser,
-    userData,
+    userData: currentUser, // Alias for backward compatibility
     register,
     login,
     loginWithGoogle,
     logout,
+    updateProfile,
+    isAdmin,
+    isCustomer,
     loading,
   };
 
