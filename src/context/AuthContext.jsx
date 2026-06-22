@@ -111,11 +111,14 @@ export const AuthProvider = ({ children }) => {
       const result = await signInWithPopup(auth, googleProvider);
       const firebaseUser = result.user;
 
+      // Extract email from user.email or providerData (some Google accounts have email in providerData only)
+      const email = firebaseUser.email || firebaseUser.providerData[0]?.email || null;
+
       // Step 2: Send Firebase user data to backend for JWT generation
       const response = await api.post('/auth/google', {
         firebaseUid: firebaseUser.uid,
         name: firebaseUser.displayName,
-        email: firebaseUser.email,
+        email: email,
         photoURL: firebaseUser.photoURL || '',
       });
 
